@@ -174,32 +174,38 @@
   .stamp{ display: none; }
   .quest-card.completed .stamp{ display: none; }
 
-  .card-actions{ width: 100%; display: flex; gap: 8px; margin-top: 10px; }
-  .btn-cam-open{
-    flex-grow: 1;
+  .card-actions{
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .btn-cam-open, .btn-pick-album, .btn-save-one{
     padding: 10px;
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 800;
     font-family: inherit;
-    background: var(--accent-pink);
-    color: var(--ink);
     border: 3px solid var(--ink);
     border-radius: 14px;
     cursor: pointer;
     box-shadow: 0 3px 0 rgba(74,46,43,0.18);
   }
+  .btn-cam-open{
+    flex: 1 1 90px;
+    background: var(--accent-pink);
+    color: var(--ink);
+  }
+  .btn-pick-album{
+    flex: 0 0 auto;
+    background: #EDE4FA;
+    color: var(--ink);
+  }
   .btn-save-one{
-    padding: 10px 12px;
-    font-size: 16px;
-    font-weight: 800;
-    font-family: inherit;
+    flex: 0 0 auto;
     background: var(--mint);
     color: #fff;
-    border: 3px solid var(--ink);
-    border-radius: 14px;
-    cursor: pointer;
     display: none;
-    box-shadow: 0 3px 0 rgba(74,46,43,0.18);
   }
   .quest-card.completed .btn-save-one{ display: block; }
 
@@ -301,6 +307,9 @@
 </head>
 <body>
 
+<!-- 隱藏的相簿選取工具 -->
+<input type="file" id="album-input" accept="image/*" style="display:none">
+
 <!-- 原創手繪風耶誕可愛背景插畫（SVG） -->
 <div class="deco-layer" aria-hidden="true">
   <svg class="deco-item deco-tree-l" viewBox="0 0 140 170">
@@ -362,7 +371,7 @@
   <header>
     <div class="title-wrap">
       <h1>🎄 聖誕拍照尋寶任務</h1>
-      <div class="date-badge">⭐ 一起收集快樂的聖誕合照！</div>
+      <div class="date-badge">⭐ 一起收集快樂的聖誕合照！（自動暫存中）</div>
     </div>
     <div id="progress-bar">進度：0 / 4</div>
   </header>
@@ -378,8 +387,9 @@
         <img id="img-1" style="display:none;" alt="任務1照片">
       </div>
       <div class="card-actions">
-        <button class="btn-cam-open" onclick="openCamera(1, '任務 1：大耶誕樹合照')">📷 拍照 / 重拍</button>
-        <button class="btn-save-one" onclick="savePhotoToAlbum(1)">📲 存相簿</button>
+        <button class="btn-cam-open" onclick="openCamera(1, '任務 1：大耶誕樹合照')">📷 拍照</button>
+        <button class="btn-pick-album" onclick="pickFromAlbum(1)">🖼️ 相簿</button>
+        <button class="btn-save-one" onclick="savePhotoToAlbum(1)">📲 存</button>
       </div>
     </div>
 
@@ -393,8 +403,9 @@
         <img id="img-2" style="display:none;" alt="任務2照片">
       </div>
       <div class="card-actions">
-        <button class="btn-cam-open" onclick="openCamera(2, '任務 2：找聖誕老人或雪人')">📷 拍照 / 重拍</button>
-        <button class="btn-save-one" onclick="savePhotoToAlbum(2)">📲 存相簿</button>
+        <button class="btn-cam-open" onclick="openCamera(2, '任務 2：找聖誕老人或雪人')">📷 拍照</button>
+        <button class="btn-pick-album" onclick="pickFromAlbum(2)">🖼️ 相簿</button>
+        <button class="btn-save-one" onclick="savePhotoToAlbum(2)">📲 存</button>
       </div>
     </div>
 
@@ -408,14 +419,15 @@
         <img id="img-3" style="display:none;" alt="任務3照片">
       </div>
       <div class="card-actions">
-        <button class="btn-cam-open" onclick="openCamera(3, '任務 3：身上有紅色或綠色')">📷 拍照 / 重拍</button>
-        <button class="btn-save-one" onclick="savePhotoToAlbum(3)">📲 存相簿</button>
+        <button class="btn-cam-open" onclick="openCamera(3, '任務 3：身上有紅色或綠色')">📷 拍照</button>
+        <button class="btn-pick-album" onclick="pickFromAlbum(3)">🖼️ 相簿</button>
+        <button class="btn-save-one" onclick="savePhotoToAlbum(3)">📲 存</button>
       </div>
     </div>
 
     <div class="quest-card" id="card-4">
-      <div class="quest-title">任務 4：和家人比愛心</div>
-      <div class="photo-area" onclick="openCamera(4, '任務 4：和家人比愛心')">
+      <div class="quest-title">任務 4：和家人一起笑嘻嘻</div>
+      <div class="photo-area" onclick="openCamera(4, '任務 4：和家人一起笑嘻嘻')">
         <div id="hint-4" style="text-align:center;">
           <div class="camera-icon">📷</div>
           <div class="camera-hint">點我拍照</div>
@@ -423,8 +435,9 @@
         <img id="img-4" style="display:none;" alt="任務4照片">
       </div>
       <div class="card-actions">
-        <button class="btn-cam-open" onclick="openCamera(4, '任務 4：和家人比愛心')">📷 拍照 / 重拍</button>
-        <button class="btn-save-one" onclick="savePhotoToAlbum(4)">📲 存相簿</button>
+        <button class="btn-cam-open" onclick="openCamera(4, '任務 4：和家人一起笑嘻嘻')">📷 拍照</button>
+        <button class="btn-pick-album" onclick="pickFromAlbum(4)">🖼️ 相簿</button>
+        <button class="btn-save-one" onclick="savePhotoToAlbum(4)">📲 存</button>
       </div>
     </div>
   </div>
@@ -478,7 +491,7 @@
     1: "任務 1：大耶誕樹合照",
     2: "任務 2：找聖誕老人或雪人",
     3: "任務 3：身上有紅色或綠色",
-    4: "任務 4：和家人比愛心"
+    4: "任務 4：和家人一起笑嘻嘻"
   };
   const totalQuests = 4;
   const completedSet = new Set();
@@ -486,6 +499,107 @@
   const LAYOUT_KEY = "christmas-quest-cam-layout-v1";
   const CANVAS_FONT = "'jf-openhuninn-1.1', 'Zen Maru Gothic', 'PingFang TC', 'Microsoft JhengHei', sans-serif";
 
+  // ---------- IndexedDB 自動暫存防重整 ----------
+  const DB_NAME = "christmas-quest-photos-db";
+  const STORE_NAME = "photos";
+  let dbPromise = null;
+
+  function openPhotoDB(){
+    if(dbPromise) return dbPromise;
+    dbPromise = new Promise((resolve, reject) => {
+      if(!("indexedDB" in window)){ resolve(null); return; }
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if(!db.objectStoreNames.contains(STORE_NAME)){
+          db.createObjectStore(STORE_NAME);
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+    });
+    return dbPromise;
+  }
+
+  async function savePhotoToDB(id, data){
+    try{
+      const db = await openPhotoDB();
+      if(!db) return;
+      const tx = db.transaction(STORE_NAME, "readwrite");
+      tx.objectStore(STORE_NAME).put({ url: data.url, blob: data.blob }, String(id));
+    }catch(e){}
+  }
+
+  async function clearPhotosDB(){
+    try{
+      const db = await openPhotoDB();
+      if(!db) return;
+      const tx = db.transaction(STORE_NAME, "readwrite");
+      tx.objectStore(STORE_NAME).clear();
+    }catch(e){}
+  }
+
+  async function restorePhotosFromDB(){
+    try{
+      const db = await openPhotoDB();
+      if(!db) return;
+      const tx = db.transaction(STORE_NAME, "readonly");
+      const store = tx.objectStore(STORE_NAME);
+      for(let id = 1; id <= totalQuests; id++){
+        const req = store.get(String(id));
+        req.onsuccess = () => {
+          const val = req.result;
+          if(val && val.url){
+            applyPhotoToCard(id, val, false);
+          }
+        };
+      }
+    }catch(e){}
+  }
+
+  function applyPhotoToCard(id, data, notify = true){
+    questPhotos[id] = data;
+    const img = document.getElementById(`img-${id}`);
+    img.src = data.url;
+    img.style.display = "block";
+    document.getElementById(`hint-${id}`).style.display = "none";
+    document.getElementById(`card-${id}`).classList.add("completed");
+    completedSet.add(id);
+    updateProgress();
+    savePhotoToDB(id, data);
+
+    if(notify){
+      playBeep(880, 0.18);
+      speak("太棒了，任務完成！");
+      if(completedSet.size === totalQuests){
+        setTimeout(() => { playVictorySound(); triggerConfetti(); }, 350);
+      }
+    }
+  }
+
+  // ---------- 從相簿選擇照片 ----------
+  let pickingQuestId = null;
+  const albumInput = document.getElementById("album-input");
+
+  function pickFromAlbum(id){
+    pickingQuestId = id;
+    albumInput.value = "";
+    albumInput.click();
+  }
+
+  albumInput.addEventListener("change", () => {
+    const file = albumInput.files && albumInput.files[0];
+    if(!file || !pickingQuestId) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const data = { url: reader.result, blob: file };
+      applyPhotoToCard(pickingQuestId, data, true);
+      pickingQuestId = null;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  // ---------- 相機與介面狀態 ----------
   let activeQuestId = null;
   let camStream = null;
   let currentFacing = "environment";
@@ -818,14 +932,8 @@
   function onRetakeClick(){ if(!camEditMode){ showLiveMode(); speak("重新拍照"); } }
   function onUseClick(){
     if(camEditMode || !tempData || !activeQuestId) return;
-    questPhotos[activeQuestId] = tempData;
-    const img = document.getElementById(`img-${activeQuestId}`);
-    img.src = tempData.url; img.style.display = "block";
-    document.getElementById(`hint-${activeQuestId}`).style.display = "none";
-    document.getElementById(`card-${activeQuestId}`).classList.add("completed");
-    completedSet.add(activeQuestId); updateProgress(); closeCamera();
-    playBeep(880, 0.18); speak("太棒了，任務完成！");
-    if(completedSet.size === totalQuests){ setTimeout(() => { playVictorySound(); triggerConfetti(); }, 350); }
+    applyPhotoToCard(activeQuestId, tempData, true);
+    closeCamera();
   }
   function closeCamera(){ toggleCamEdit(false); modal.classList.remove("open"); if(camStream){ camStream.getTracks().forEach(t => t.stop()); camStream = null; } }
   async function savePhotoToAlbum(id){
@@ -842,7 +950,9 @@
     else { bar.textContent = `進度：${completedSet.size} / ${totalQuests}`; bar.style.background = "#FFFFFF"; bar.style.color = "#4A2E2B"; }
   }
   function resetAll(){
-    if(!confirm("確定要清空所有照片，重新開始嗎？")) return; completedSet.clear();
+    if(!confirm("確定要清空所有照片，重新開始嗎？")) return;
+    completedSet.clear();
+    clearPhotosDB();
     for(let i = 1; i <= totalQuests; i++){
       delete questPhotos[i]; document.getElementById(`card-${i}`).classList.remove("completed");
       const img = document.getElementById(`img-${i}`); img.style.display = "none"; img.src = ""; document.getElementById(`hint-${i}`).style.display = "block";
@@ -861,6 +971,9 @@
     }
     animate();
   }
+
+  // 頁面載入時自動恢復上次暫存的照片
+  restorePhotosFromDB();
 </script>
 </body>
 </html>
